@@ -2,7 +2,7 @@
 
 **AgentRadar finds the AI agents and automated AI workflows on systems you own, and shows what each one can reach.**
 
-> **Status: planning (pre-MVP).** There is no working code yet, and nothing here is ready for production use. The commands below show the intended design.
+> **Status: planning (pre-MVP).** The commands install and run, but they only print made-up example output. Nothing here is ready for production use.
 
 ## Use it only where you are authorised
 
@@ -31,15 +31,19 @@ flowchart LR
     F --> G[Changes between scans]
 ```
 
-## Planned commands
+## Try the commands
 
-None of these work yet.
+You need Python 3.11 or later. The commands show the intended design with example output. They do not read your files yet.
 
 ```bash
+pip install -e .
+agentradar --help
 agentradar scan --path .
 agentradar report --format markdown
 agentradar diff --previous old.json --current new.json
 ```
+
+To run the tests: `pip install -e ".[dev]"`, then `pytest`.
 
 ## Where to start
 

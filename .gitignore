@@ -1,0 +1,12 @@
+# Python
+__pycache__/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.venv/
+
+# Real settings. Example files with fake values are kept.
+.env
+.env.*
+!.env.example

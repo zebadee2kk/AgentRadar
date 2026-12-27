@@ -43,6 +43,8 @@ agentradar report --format markdown
 agentradar diff --previous old.json --current new.json
 ```
 
+To see what a real report should look like, read the [example report](examples/reports/sample-report.md).
+
 To run the tests: `pip install -e ".[dev]"`, then `pytest`.
 
 ## Where to start

@@ -1,0 +1,12 @@
+%% Made-up example. It matches sample-report.json.
+flowchart LR
+    T1([Hourly loop]) --> A[LangGraph agent]
+    A --> M[Model: gpt-4o-mini]
+    A --> S[Tool: search_help_articles]
+    A --> W[/Output: webhook/]
+    K1{{OPENAI_API_KEY}} -.-> A
+    K2{{SUMMARY_WEBHOOK_URL}} -.-> A
+
+    T2([Daily at 08:00]) --> N[n8n: Example daily ticket digest]
+    N --> E[/Output: email/]
+    K3{{EXAMPLE_SMTP}} -.-> N

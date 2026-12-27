@@ -55,10 +55,11 @@ def report(output_format: str) -> None:
     click.echo("# AgentRadar example report\n")
     click.echo("| Kind | Name | Path | Evidence | Confidence | Secret names |")
     click.echo("| --- | --- | --- | --- | --- | --- |")
-    for item in EXAMPLE_SCAN.findings:
-        secrets = ", ".join(item.secret_names) or "none"
+    for item in EXAMPLE_SCAN.to_dict()["findings"]:
+        secrets = ", ".join(item["secret_names"]) or "none"
         click.echo(
-            f"| {item.kind} | {item.name} | {item.path} | {item.evidence} | {item.confidence:.0%} | {secrets} |"
+            f"| {item['kind']} | {item['name']} | {item['path']} | {item['evidence']} "
+            f"| {item['confidence']:.0%} | {secrets} |"
         )
 
 

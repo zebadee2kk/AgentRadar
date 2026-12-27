@@ -9,6 +9,8 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 from typing import Any
 
+from agentradar.redaction import redact_all
+
 SCHEMA_VERSION = "0.1"
 
 
@@ -32,4 +34,5 @@ class ScanResult:
     example: bool = False
 
     def to_dict(self) -> dict[str, Any]:
-        return {"schema_version": SCHEMA_VERSION, **asdict(self)}
+        """The only form to print or save: every string has been redacted."""
+        return {"schema_version": SCHEMA_VERSION, **redact_all(asdict(self))}

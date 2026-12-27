@@ -52,6 +52,50 @@ _AUTH_HEADER = re.compile(r"""(\bauthorization\\?["']?\s*[:=]\s*\\?["']?(?:(?:be
 _BEARER = re.compile(r"\b(bearer\s+)[A-Za-z0-9._~+/=-]{16,}", re.IGNORECASE)
 _URL_LOGIN = re.compile(r"(://)[^\s/]+@")
 
+# Cookie and Set-Cookie headers, and cookies = {...} in code.
+_COOKIE = re.compile(r"""(cookies?\\?["']?\s*[:=]\s*)\S[^\n]*""", re.IGNORECASE)
+
+# Options that hold a secret only for certain commands: -p is a password for
+# mysql, but a port or a folder for others. So look for the command first, then
+# for its options up to the end of the command.
+_REST_OF_COMMAND = r"(?:\\\r?\n|[^\n])*"
+_GAP = r"""(?:\\?["'])?\s*[,=]?\s*(?:\\\r?\n\s*)?"""
+_OPTION_VALUE = r"""(?P<value>(?:"(?:\\.|[^"\\\n])*"|'[^'\n]*'|\\.|[^\s"'\\])+|["'][^\n]*)"""
+
+
+def _command(name: str, option: str) -> tuple[re.Pattern[str], re.Pattern[str]]:
+    return (
+        re.compile(rf"(?<![\w-]){name}(?![\w-]){_REST_OF_COMMAND}"),
+        re.compile(rf"""(?P<option>(?<=[\s"']){option}){_OPTION_VALUE}"""),
+    )
+
+
+_COMMAND_OPTIONS = (
+    _command("curl", rf"(?:-[A-Za-z]*[uU]|--(?:proxy-)?user){_GAP}"),
+    _command("curl", rf"(?:-[A-Za-z]*b|--cookie){_GAP}"),
+    _command(r"(?:mysql|mariadb)[\w-]*", r"-p"),
+    _command("sshpass", rf"-p{_GAP}"),
+    _command("login", rf"-p{_GAP}"),
+    _command("redis-cli", rf"(?:-a|--pass){_GAP}"),
+)
+# NAME:$PASSWORD and session=$COOKIE hold no secret value either.
+_OPTION_REFERENCE = re.compile(rf"""["']?(?:(?:[\w.@-]*|{_REFERENCE})[:=])?{_REFERENCE}["']?""")
+
+
+def _hide_option(match: re.Match[str]) -> str:
+    # Without a colon or an equals sign, curl takes a user name or a file name.
+    if match.string.startswith("curl") and not re.search("[:=]", match["value"]):
+        return match[0]
+    if _OPTION_REFERENCE.fullmatch(match["value"]):
+        return match[0]
+    return match["option"] + REDACTED
+
+
+def _hide_command_options(text: str) -> str:
+    for command, option in _COMMAND_OPTIONS:
+        text = command.sub(lambda found, option=option: option.sub(_hide_option, found[0]), text)
+    return text
+
 
 def _hide_value(match: re.Match[str]) -> str:
     return match[0] if match["reference"] else match["name"] + REDACTED
@@ -64,6 +108,8 @@ def redact(text: str) -> str:
     text = _AUTH_HEADER.sub(rf"\1{REDACTED}", text)
     text = _BEARER.sub(rf"\1{REDACTED}", text)
     text = _URL_LOGIN.sub(rf"\1{REDACTED}@", text)
+    text = _hide_command_options(text)
+    text = _COOKIE.sub(rf"\1{REDACTED}", text)
     return _ASSIGNMENT.sub(_hide_value, text)
 
 

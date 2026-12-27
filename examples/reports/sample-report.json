@@ -1,0 +1,96 @@
+{
+  "schema_version": "0.1",
+  "findings": [
+    {
+      "kind": "framework",
+      "name": "langgraph",
+      "path": "langgraph_agent.py",
+      "evidence": "from langgraph.graph import START, MessagesState, StateGraph",
+      "confidence": 0.95,
+      "secret_names": []
+    },
+    {
+      "kind": "model",
+      "name": "gpt-4o-mini",
+      "path": "langgraph_agent.py",
+      "evidence": "ChatOpenAI(model=\"gpt-4o-mini\"",
+      "confidence": 0.95,
+      "secret_names": [
+        "OPENAI_API_KEY"
+      ]
+    },
+    {
+      "kind": "tool",
+      "name": "search_help_articles",
+      "path": "langgraph_agent.py",
+      "evidence": "def search_help_articles(",
+      "confidence": 0.9,
+      "secret_names": []
+    },
+    {
+      "kind": "output",
+      "name": "webhook",
+      "path": "langgraph_agent.py",
+      "evidence": "requests.post(os.environ[\"SUMMARY_WEBHOOK_URL\"]",
+      "confidence": 0.8,
+      "secret_names": [
+        "SUMMARY_WEBHOOK_URL"
+      ]
+    },
+    {
+      "kind": "trigger",
+      "name": "hourly loop",
+      "path": "docker-compose.yml",
+      "evidence": "sleep 3600",
+      "confidence": 0.6,
+      "secret_names": []
+    },
+    {
+      "kind": "secret_reference",
+      "name": "OPENAI_API_KEY",
+      "path": "docker-compose.yml",
+      "evidence": "OPENAI_API_KEY: ${OPENAI_API_KEY}",
+      "confidence": 0.95,
+      "secret_names": [
+        "OPENAI_API_KEY"
+      ]
+    },
+    {
+      "kind": "secret_reference",
+      "name": "SUMMARY_WEBHOOK_URL",
+      "path": ".env.example",
+      "evidence": "SUMMARY_WEBHOOK_URL",
+      "confidence": 0.7,
+      "secret_names": [
+        "SUMMARY_WEBHOOK_URL"
+      ]
+    },
+    {
+      "kind": "workflow",
+      "name": "Example daily ticket digest",
+      "path": "n8n_workflow.json",
+      "evidence": "@n8n/n8n-nodes-langchain.agent",
+      "confidence": 0.95,
+      "secret_names": []
+    },
+    {
+      "kind": "trigger",
+      "name": "daily at 08:00",
+      "path": "n8n_workflow.json",
+      "evidence": "0 8 * * *",
+      "confidence": 0.9,
+      "secret_names": []
+    },
+    {
+      "kind": "output",
+      "name": "email",
+      "path": "n8n_workflow.json",
+      "evidence": "n8n-nodes-base.emailSend",
+      "confidence": 0.9,
+      "secret_names": [
+        "EXAMPLE_SMTP"
+      ]
+    }
+  ],
+  "example": true
+}

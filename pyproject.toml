@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentradar"
+version = "0.0.1"
+description = "Finds the AI agents and automated AI workflows on systems you own."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["click>=8.2,<9"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<10"]
+
+[project.scripts]
+agentradar = "agentradar.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["agentradar*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
